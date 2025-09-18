@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Football Pick 'Em League</title>
+    <style>
+        :root {
+            /* Color scheme */
+            --primary-color: #2563eb;
+            --secondary-color: #059669;
+            --danger-color: #dc2626;
+            --warning-color: #d97706;
+            --success-color: #16a34a;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background-color: var(--gray-50);
+            color: var(--gray-800);
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* Header Styles */
+        .header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header__content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header__title {
+            font-size: 1.75rem;
+            font-weight: bold;
+        }
+
+        .nav {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .nav__button {
+            padding: 0.5rem 1rem;
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .nav__button:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .nav__button--active {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Main Content */
+        .main {
+            padding: 2rem 0;
+            min-height: calc(100vh - 100px);
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page--active {
+            display: block;
+        }
+
+        .page__header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .page__title {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--gray-900);
+        }
+
+        /* Card Styles */
+        .card {
+            background: white;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .card__header {
+            margin-bottom: 1rem;
+        }
+
+        .card__title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--gray-300);
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            background: white;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        /* Button Styles */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.375rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn--primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn--primary:hover {
+            background-color: #1d4ed8;
+        }
+
+        .btn--secondary {
+            background-color: var(--gray-200);
+            color: var(--gray-700);
+        }
+
+        .btn--secondary:hover {
+            background-color: var(--gray-300);
+        }
+
+        .btn--success {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn--success:hover {
+            background-color: #15803d;
+        }
+
+        .btn--danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .btn--danger:hover {
+            background-color: #b91c1c;
+        }
+
+        .btn--small {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        /* Table Styles */
+        .table-container {
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .table th,
+        .table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .table th {
+            background-color: var(--gray-50);
+            font-weight: 600;
+            color: var(--gray-700);
+        }
+
+        .table tbody tr:hover {
+            background-color: var(--gray-50);
+        }
+
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .grid--2 {
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+
+        .grid--3 {
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        }
+
+        /* Statistics Cards */
+        .stat-card {
+            background: white;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card__value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .stat-card__label {
+            color: var(--gray-600);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Alert Styles */
+        .alert {
+            padding: 1rem;
+            border-radius: 0.375rem;
+            margin-bottom: 1rem;
+            border: 1px solid;
+        }
+
+        .alert--success {
+            background-color: #f0fdf4;
+            border-color: var(--success-color);
+            color: #15803d;
+        }
+
+        .alert--error {
+            background-color: #fef2f2;
+            border-color: var(--danger-color);
+            color: #b91c1c;
+        }
+
+        .alert--warning {
+            background-color: #fffbeb;
+            border-color: var(--warning-color);
+            color: #d97706;
+        }
+
+        /* Game Setup Styles */
+        .game-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            background: var(--gray-50);
+            border-radius: 0.375rem;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .game-item__teams {
+            font-weight: 500;
+        }
+
+        .game-item__controls {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* Pick Import Styles */
+        .pick-preview {
+            background: var(--gray-50);
+            border-radius: 0.375rem;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .pick-preview__participant {
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 0.5rem;
+        }
+
+        .pick-preview__picks {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .pick-tag {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+        }
+
+        .pick-tag--unmatched {
+            background: var(--warning-color);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header__content {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .nav {
+                justify-content: center;
+            }
+
+            .page__header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .game-item {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .game-item__controls {
+                justify-content: center;
+            }
+
+            .grid--2,
+            .grid--3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .mb-0 { margin-bottom: 0; }
+        .mb-1 { margin-bottom: 0.5rem; }
+        .mb-2 { margin-bottom: 1rem; }
+        .mb-3 { margin-bottom: 1.5rem; }
+        .mt-2 { margin-top: 1rem; }
+
+        .fw-bold {
+            font-weight: bold;
+        }
+
+        .text-primary {
+            color: var(--primary-color);
+        }
+
+        .text-success {
+            color: var(--success-color);
+        }
+
+        .text-danger {
+            color: var(--danger-color);
+        }
+
+        .text-muted {
+            color: var(--gray-500);
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <header class="header">
+            <div class="container">
+                <div class="header__content">
+                    <h1 class="header__title">🏈 Football Pick 'Em League</h1>
+                    <nav class="nav">
+                        <button class="nav__button nav__button--active" data-page="dashboard">Dashboard</button>
+                        <button class="nav__button" data-page="games">Games Setup</button>
+                        <button class="nav__button" data-page="picks">Import Picks</button>
+                        <button class="nav__button" data-page="standings">Standings</button>
+                        <button class="nav__button" data-page="export">Export Data</button>
+                    </nav>
+                </div>
+            </div>
+        </header>
+
+        <main class="main">
+            <div class="container">
+                <!-- Dashboard Page -->
+                <section class="page page--active" id="dashboard">
+                    <div class="page__header">
+                        <h2 class="page__title">Dashboard</h2>
+                        <div class="form-group mb-0">
+                            <label for="current-week" class="form-label">Current Week:</label>
+                            <select id="current-week" class="form-control" style="width: auto;">
+                                <option value="1">Week 1</option>
+                                <option value="2">Week 2</option>
+                                <option value="3">Week 3</option>
+                                <option value="4">Week 4</option>
+                                <option value="5">Week 5</option>
+                                <option value="6">Week 6</option>
+                                <option value="7">Week 7</option>
+                                <option value="8">Week 8</option>
+                                <option value="9">Week 9</option>
+                                <option value="10">Week 10</option>
+                                <option value="11">Week 11</option>
+                                <option value="12">Week 12</option>
+                                <option value="13">Week 13</option>
+                                <option value="14">Week 14</option>
+                                <option value="15">Week 15</option>
+                                <option value="16">Week 16</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid--3 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-card__value" id="total-participants">0</div>
+                            <div class="stat-card__label">Total Participants</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card__value" id="games-this-week">0</div>
+                            <div class="stat-card__label">Games This Week</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card__value" id="completed-games">0</div>
+                            <div class="stat-card__label">Completed Games</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid--2">
+                        <div class="card">
+                            <div class="card__header">
+                                <h3 class="card__title">This Week's Games</h3>
+                            </div>
+                            <div id="current-week-games">
+                                <p class="text-muted">No games set up for this week.</p>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card__header">
+                                <h3 class="card__title">Top Performers</h3>
+                            </div>
+                            <div id="top-performers">
+                                <p class="text-muted">No standings data available.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Games Setup Page -->
+                <section class="page" id="games">
+                    <div class="page__header">
+                        <h2 class="page__title">Games Setup</h2>
+                    </div>
+
+                    <div class="grid grid--2">
+                        <div class="card">
+                            <div class="card__header">
+                                <h3 class="card__title">Add New Game</h3>
+                            </div>
+                            <form id="add-game-form">
+                                <div class="form-group">
+                                    <label for="game-week" class="form-label">Week</label>
+                                    <select id="game-week" class="form-control" required>
+                                        <option value="1">Week 1</option>
+                                        <option value="2">Week 2</option>
+                                        <option value="3">Week 3</option>
+                                        <option value="4">Week 4</option>
+                                        <option value="5">Week 5</option>
+                                        <option value="6">Week 6</option>
+                                        <option value="7">Week 7</option>
+                                        <option value="8">Week 8</option>
+                                        <option value="9">Week 9</option>
+                                        <option value="10">Week 10</option>
+                                        <option value="11">Week 11</option>
+                                        <option value="12">Week 12</option>
+                                        <option value="13">Week 13</option>
+                                        <option value="14">Week 14</option>
+                                        <option value="15">Week 15</option>
+                                        <option value="16">Week 16</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="away-team" class="form-label">Away Team</label>
+                                    <select id="away-team" class="form-control" required></select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="home-team" class="form-label">Home Team</label>
+                                    <select id="home-team" class="form-control" required></select>
+                                </div>
+                                <button type="submit" class="btn btn--primary">Add Game</button>
+                            </form>
+                        </div>
+
+                        <div class="card">
+                            <div class="card__header">
+                                <h3 class="card__title">Game Filter</h3>
+                            </div>
+                            <div class="form-group">
+                                <label for="filter-week" class="form-label">View Week</label>
+                                <select id="filter-week" class="form-control">
+                                    <option value="">All Weeks</option>
+                                    <option value="1">Week 1</option>
+                                    <option value="2">Week 2</option>
+                                    <option value="3">Week 3</option>
+                                    <option value="4">Week 4</option>
+                                    <option value="5">Week 5</option>
+                                    <option value="6">Week 6</option>
+                                    <option value="7">Week 7</option>
+                                    <option value="8">Week 8</option>
+                                    <option value="9">Week 9</option>
+                                    <option value="10">Week 10</option>
+                                    <option value="11">Week 11</option>
+                                    <option value="12">Week 12</option>
+                                    <option value="13">Week 13</option>
+                                    <option value="14">Week 14</option>
+                                    <option value="15">Week 15</option>
+                                    <option value="16">Week 16</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card__header">
+                            <h3 class="card__title">Scheduled Games</h3>
+                        </div>
+                        <div id="games-list">
+                            <p class="text-muted">No games scheduled yet.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Import Picks Page -->
+                <section class="page" id="picks">
+                    <div class="page__header">
+                        <h2 class="page__title">Import Picks</h2>
+                    </div>
+
+                    <div class="card">
+                        <div class="card__header">
+                            <h3 class="card__title">Paste Pick Data</h3>
+                            <p class="text-muted">Copy and paste participant picks from chat or polls. Format: "Name: team1, team2, team3" or one pick per line.</p>
+                        </div>
+                        <form id="import-picks-form">
+                            <div class="form-group">
+                                <label for="picks-week" class="form-label">Week</label>
+                                <select id="picks-week" class="form-control" required>
+                                    <option value="1">Week 1</option>
+                                    <option value="2">Week 2</option>
+                                    <option value="3">Week 3</option>
+                                    <option value="4">Week 4</option>
+                                    <option value="5">Week 5</option>
+                                    <option value="6">Week 6</option>
+                                    <option value="7">Week 7</option>
+                                    <option value="8">Week 8</option>
+                                    <option value="9">Week 9</option>
+                                    <option value="10">Week 10</option>
+                                    <option value="11">Week 11</option>
+                                    <option value="12">Week 12</option>
+                                    <option value="13">Week 13</option>
+                                    <option value="14">Week 14</option>
+                                    <option value="15">Week 15</option>
+                                    <option value="16">Week 16</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="picks-text" class="form-label">Pick Data</label>
+                                <textarea id="picks-text" class="form-control" placeholder="John: Bills, Patriots, Cowboys
+Sarah: Dolphins, Steelers, 49ers
+Mike: Chiefs, Packers, Saints" required></textarea>
+                            </div>
+                            <button type="button" id="parse-picks-btn" class="btn btn--secondary">Parse Picks</button>
+                            <button type="submit" class="btn btn--primary hidden" id="save-picks-btn">Save Picks</button>
+                        </form>
+                    </div>
+
+                    <div class="card hidden" id="picks-preview">
+                        <div class="card__header">
+                            <h3 class="card__title">Parsed Picks Preview</h3>
+                            <p class="text-muted">Review and edit picks before saving. Red tags indicate unmatched team names.</p>
+                        </div>
+                        <div id="parsed-picks-container"></div>
+                    </div>
+                </section>
+
+                <!-- Standings Page -->
+                <section class="page" id="standings">
+                    <div class="page__header">
+                        <h2 class="page__title">League Standings</h2>
+                    </div>
+
+                    <div class="grid grid--2 mb-3">
+                        <div class="card">
+                            <div class="card__header">
+                                <h3 class="card__title">Season Standings</h3>
+                            </div>
+                            <div class="table-container">
+                                <table class="table" id="season-standings">
+                                    <thead>
+                                        <tr>
+                                            <th>Rank</th>
+                                            <th>Participant</th>
+                                            <th>Total Points</th>
+                                            <th>Win %</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td colspan="4" class="text-center text-muted">No standings data available</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card__header">
+                                <h3 class="card__title">Weekly Results</h3>
+                                <select id="standings-week" class="form-control" style="width: auto;">
+                                    <option value="1">Week 1</option>
+                                    <option value="2">Week 2</option>
+                                    <option value="3">Week 3</option>
+                                    <option value="4">Week 4</option>
+                                    <option value="5">Week 5</option>
+                                    <option value="6">Week 6</option>
+                                    <option value="7">Week 7</option>
+                                    <option value="8">Week 8</option>
+                                    <option value="9">Week 9</option>
+                                    <option value="10">Week 10</option>
+                                    <option value="11">Week 11</option>
+                                    <option value="12">Week 12</option>
+                                    <option value="13">Week 13</option>
+                                    <option value="14">Week 14</option>
+                                    <option value="15">Week 15</option>
+                                    <option value="16">Week 16</option>
+                                </select>
+                            </div>
+                            <div class="table-container">
+                                <table class="table" id="weekly-standings">
+                                    <thead>
+                                        <tr>
+                                            <th>Rank</th>
+                                            <th>Participant</th>
+                                            <th>Week Points</th>
+                                            <th>Games</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td colspan="4" class="text-center text-muted">No weekly data available</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Export Data Page -->
+                <section class="page" id="export">
+                    <div class="page__header">
+                        <h2 class="page__title">Export Data</h2>
+                    </div>
+
+                    <div class="grid grid--2">
+                        <div class="card">
+                            <div class="card__header">
+                                <h3 class="card__title">Export Options</h3>
+                            </div>
+                            <div class="form-group">
+                                <button type="button" class="btn btn--primary mb-2" id="export-all-btn">
+                                    📥 Export All Data (JSON)
+                                </button>
+                            </div>
+                            <div class="form-group">
+                                <button type="button" class="btn btn--secondary mb-2" id="export-standings-btn">
+                                    📊 Export Standings (JSON)
+                                </button>
+                            </div>
+                            <div class="form-group">
+                                <button type="button" class="btn btn--secondary mb-2" id="backup-data-btn">
+                                    💾 Backup All Data
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card__header">
+                                <h3 class="card__title">Import Backup</h3>
+                                <p class="text-muted">Restore data from a previously exported backup file.</p>
+                            </div>
+                            <div class="form-group">
+                                <input type="file" id="import-backup" class="form-control" accept=".json">
+                            </div>
+                            <button type="button" class="btn btn--warning" id="restore-backup-btn">
+                                ⚠️ Restore Backup
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card__header">
+                            <h3 class="card__title">Data Summary</h3>
+                        </div>
+                        <div class="grid grid--3">
+                            <div class="stat-card">
+                                <div class="stat-card__value" id="total-games-count">0</div>
+                                <div class="stat-card__label">Total Games</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-card__value" id="total-picks-count">0</div>
+                                <div class="stat-card__label">Total Picks</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-card__value" id="active-weeks-count">0</div>
+                                <div class="stat-card__label">Active Weeks</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // NFL Teams data
+        const NFL_TEAMS = [
+            {"id": "BUF", "name": "Buffalo Bills", "city": "Buffalo", "nicknames": ["Bills"]},
+            {"id": "MIA", "name": "Miami Dolphins", "city": "Miami", "nicknames": ["Dolphins"]},
+            {"id": "NE", "name": "New England Patriots", "city": "New England", "nicknames": ["Patriots", "Pats"]},
+            {"id": "NYJ", "name": "New York Jets", "city": "New York", "nicknames": ["Jets"]},
+            {"id": "BAL", "name": "Baltimore Ravens", "city": "Baltimore", "nicknames": ["Ravens"]},
+            {"id": "CIN", "name": "Cincinnati Bengals", "city": "Cincinnati", "nicknames": ["Bengals"]},
+            {"id": "CLE", "name": "Cleveland Browns", "city": "Cleveland", "nicknames": ["Browns"]},
+            {"id": "PIT", "name": "Pittsburgh Steelers", "city": "Pittsburgh", "nicknames": ["Steelers"]},
+            {"id": "HOU", "name": "Houston Texans", "city": "Houston", "nicknames": ["Texans"]},
+            {"id": "IND", "name": "Indianapolis Colts", "city": "Indianapolis", "nicknames": ["Colts"]},
+            {"id": "JAX", "name": "Jacksonville Jaguars", "city": "Jacksonville", "nicknames": ["Jaguars", "Jags"]},
+            {"id": "TEN", "name": "Tennessee Titans", "city": "Tennessee", "nicknames": ["Titans"]},
+            {"id": "DEN", "name": "Denver Broncos", "city": "Denver", "nicknames": ["Broncos"]},
+            {"id": "KC", "name": "Kansas City Chiefs", "city": "Kansas City", "nicknames": ["Chiefs"]},
+            {"id": "LV", "name": "Las Vegas Raiders", "city": "Las Vegas", "nicknames": ["Raiders"]},
+            {"id": "LAC", "name": "Los Angeles Chargers", "city": "Los Angeles", "nicknames": ["Chargers"]},
+            {"id": "DAL", "name": "Dallas Cowboys", "city": "Dallas", "nicknames": ["Cowboys"]},
+            {"id": "NYG", "name": "New York Giants", "city": "New York", "nicknames": ["Giants"]},
+            {"id": "PHI", "name": "Philadelphia Eagles", "city": "Philadelphia", "nicknames": ["Eagles"]},
+            {"id": "WAS", "name": "Washington Commanders", "city": "Washington", "nicknames": ["Commanders"]},
+            {"id": "CHI", "name": "Chicago Bears", "city": "Chicago", "nicknames": ["Bears"]},
+            {"id": "DET", "name": "Detroit Lions", "city": "Detroit", "nicknames": ["Lions"]},
+            {"id": "GB", "name": "Green Bay Packers", "city": "Green Bay", "nicknames": ["Packers"]},
+            {"id": "MIN", "name": "Minnesota Vikings", "city": "Minnesota", "nicknames": ["Vikings"]},
+            {"id": "ATL", "name": "Atlanta Falcons", "city": "Atlanta", "nicknames": ["Falcons"]},
+            {"id": "CAR", "name": "Carolina Panthers", "city": "Carolina", "nicknames": ["Panthers"]},
+            {"id": "NO", "name": "New Orleans Saints", "city": "New Orleans", "nicknames": ["Saints"]},
+            {"id": "TB", "name": "Tampa Bay Buccaneers", "city": "Tampa Bay", "nicknames": ["Buccaneers", "Bucs"]},
+            {"id": "ARI", "name": "Arizona Cardinals", "city": "Arizona", "nicknames": ["Cardinals"]},
+            {"id": "LAR", "name": "Los Angeles Rams", "city": "Los Angeles", "nicknames": ["Rams"]},
+            {"id": "SF", "name": "San Francisco 49ers", "city": "San Francisco", "nicknames": ["49ers", "Niners"]},
+            {"id": "SEA", "name": "Seattle Seahawks", "city": "Seattle", "nicknames": ["Seahawks", "Hawks"]},
+            {"id": "MURDER_HORNETS", "name": "Murder Hornets", "city": "Custom", "nicknames": ["Murder Hornets"]},
+            {"id": "SUGAR_SKULLS", "name": "Sugar Skulls", "city": "Custom", "nicknames": ["Sugar Skulls"]},
+            {"id": "BURRITOS", "name": "Burritos", "city": "Custom", "nicknames": ["Burritos"]},
+            {"id": "SWIRLIES", "name": "Swirlies", "city": "Custom", "nicknames": ["Swirlies"]},
+            {"id": "JESTERS", "name": "Jesters", "city": "Custom", "nicknames": ["Jesters"]},
+            {"id": "ALIENS", "name": "Aliens", "city": "Custom", "nicknames": ["Aliens"]},
+            {"id": "GROWLERS", "name": "Growlers", "city": "Custom", "nicknames": ["Growlers"]},
+            {"id": "BRUTAL_HOGS", "name": "Brutal Hogs", "city": "Custom", "nicknames": ["Brutal Hogs"]},
+            {"id": "PRESTIGES", "name": "Prestiges", "city": "Custom", "nicknames": ["Prestiges"]},
+            {"id": "LEGENDS", "name": "Legends", "city": "Custom", "nicknames": ["Legends"]},
+            {"id": "FOOD_MAFIA", "name": "Food Mafia", "city": "Custom", "nicknames": ["Food Mafia"]},
+            {"id": "SOTT", "name": "SOTT", "city": "Custom", "nicknames": ["SOTT"]}
+        ];
+
+        // Global state
+        let currentWeek = 1;
+        let parsedPicks = {};
+
+        // Data management functions
+        function saveData(key, data) {
+            localStorage.setItem(`football_pickem_${key}`, JSON.stringify(data));
+        }
+
+        function loadData(key) {
+            const data = localStorage.getItem(`football_pickem_${key}`);
+            return data ? JSON.parse(data) : null;
+        }
+
+        function initializeData() {
+            if (!loadData('games')) saveData('games', {});
+            if (!loadData('picks')) saveData('picks', {});
+            if (!loadData('participants')) saveData('participants', []);
+            if (!loadData('scores')) saveData('scores', {});
+        }
+
+        // Team matching function
+        function findTeam(teamName) {
+            const cleanName = teamName.trim().toLowerCase();
+
+            return NFL_TEAMS.find(team => {
+                // Check exact name match
+                if (team.name.toLowerCase() === cleanName) return true;
+
+                // Check city match
+                if (team.city.toLowerCase() === cleanName) return true;
+
+                // Check nickname matches
+                return team.nicknames.some(nickname => 
+                    nickname.toLowerCase() === cleanName
+                );
+            });
+        }
+
+        // Navigation
+        function initializeNavigation() {
+            const navButtons = document.querySelectorAll('.nav__button');
+            const pages = document.querySelectorAll('.page');
+
+            navButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetPage = button.dataset.page;
+
+                    // Update active nav button
+                    navButtons.forEach(btn => btn.classList.remove('nav__button--active'));
+                    button.classList.add('nav__button--active');
+
+                    // Show target page
+                    pages.forEach(page => page.classList.remove('page--active'));
+                    document.getElementById(targetPage).classList.add('page--active');
+
+                    // Update page-specific data
+                    if (targetPage === 'dashboard') updateDashboard();
+                    if (targetPage === 'standings') updateStandings();
+                    if (targetPage === 'export') updateExportSummary();
+                });
+            });
+        }
+
+        // Team select population
+        function populateTeamSelects() {
+            const selects = ['away-team', 'home-team'];
+            selects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                select.innerHTML = '<option value="">Select a team...</option>';
+                NFL_TEAMS.forEach(team => {
+                    const option = document.createElement('option');
+                    option.value = team.id;
+                    option.textContent = team.name;
+                    select.appendChild(option);
+                });
+            });
+        }
+
+        // Games management
+        function initializeGames() {
+            const addGameForm = document.getElementById('add-game-form');
+            const filterWeek = document.getElementById('filter-week');
+
+            addGameForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                addGame();
+            });
+
+            filterWeek.addEventListener('change', displayGames);
+            displayGames();
+        }
+
+        function addGame() {
+            const week = document.getElementById('game-week').value;
+            const awayTeam = document.getElementById('away-team').value;
+            const homeTeam = document.getElementById('home-team').value;
+
+            if (!awayTeam || !homeTeam) {
+                showAlert('Please select both teams', 'error');
+                return;
+            }
+
+            if (awayTeam === homeTeam) {
+                showAlert('Teams cannot play against themselves', 'error');
+                return;
+            }
+
+            const games = loadData('games') || {};
+            if (!games[week]) games[week] = [];
+
+            const gameId = `${week}_${awayTeam}_${homeTeam}_${Date.now()}`;
+            const newGame = {
+                id: gameId,
+                week: parseInt(week),
+                awayTeam,
+                homeTeam,
+                completed: false,
+                winner: null
+            };
+
+            games[week].push(newGame);
+            saveData('games', games);
+
+            showAlert('Game added successfully!', 'success');
+            document.getElementById('add-game-form').reset();
+            displayGames();
+        }
+
+        function displayGames() {
+            const filterWeek = document.getElementById('filter-week').value;
+            const games = loadData('games') || {};
+            const gamesList = document.getElementById('games-list');
+
+            let allGames = [];
+
+            // Collect all games or filtered games
+            Object.keys(games).forEach(week => {
+                if (!filterWeek || week === filterWeek) {
+                    games[week].forEach(game => allGames.push(game));
+                }
+            });
+
+            if (allGames.length === 0) {
+                gamesList.innerHTML = '<p class="text-muted">No games found for the selected criteria.</p>';
+                return;
+            }
+
+            // Sort by week, then by game order
+            allGames.sort((a, b) => a.week - b.week);
+
+            gamesList.innerHTML = allGames.map(game => {
+                const awayTeam = NFL_TEAMS.find(t => t.id === game.awayTeam);
+                const homeTeam = NFL_TEAMS.find(t => t.id === game.homeTeam);
+
+                return `
+                    <div class="game-item">
+                        <div class="game-item__teams">
+                            <strong>Week ${game.week}:</strong> ${awayTeam.name} @ ${homeTeam.name}
+                            ${game.completed ? `<span class="text-success"> - Winner: ${NFL_TEAMS.find(t => t.id === game.winner)?.name}</span>` : ''}
+                        </div>
+                        <div class="game-item__controls">
+                            ${!game.completed ? `
+                                <button class="btn btn--small btn--success" onclick="setWinner('${game.id}', '${game.awayTeam}')">
+                                    ${awayTeam.nicknames[0]} Win
+                                </button>
+                                <button class="btn btn--small btn--success" onclick="setWinner('${game.id}', '${game.homeTeam}')">
+                                    ${homeTeam.nicknames[0]} Win
+                                </button>
+                            ` : `
+                                <button class="btn btn--small btn--secondary" onclick="resetGame('${game.id}')">
+                                    Reset
+                                </button>
+                            `}
+                            <button class="btn btn--small btn--danger" onclick="deleteGame('${game.id}')">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function setWinner(gameId, winnerId) {
+            const games = loadData('games') || {};
+
+            Object.keys(games).forEach(week => {
+                const game = games[week].find(g => g.id === gameId);
+                if (game) {
+                    game.completed = true;
+                    game.winner = winnerId;
+                }
+            });
+
+            saveData('games', games);
+            calculateScores();
+            displayGames();
+            showAlert('Game result updated!', 'success');
+        }
+
+        function resetGame(gameId) {
+            const games = loadData('games') || {};
+
+            Object.keys(games).forEach(week => {
+                const game = games[week].find(g => g.id === gameId);
+                if (game) {
+                    game.completed = false;
+                    game.winner = null;
+                }
+            });
+
+            saveData('games', games);
+            calculateScores();
+            displayGames();
+            showAlert('Game reset successfully!', 'success');
+        }
+
+        function deleteGame(gameId) {
+            if (!confirm('Are you sure you want to delete this game?')) return;
+
+            const games = loadData('games') || {};
+
+            Object.keys(games).forEach(week => {
+                games[week] = games[week].filter(g => g.id !== gameId);
+            });
+
+            saveData('games', games);
+            displayGames();
+            showAlert('Game deleted successfully!', 'success');
+        }
+
+        // Picks management
+        function initializePicks() {
+            const parseButton = document.getElementById('parse-picks-btn');
+            const saveButton = document.getElementById('save-picks-btn');
+            const importForm = document.getElementById('import-picks-form');
+
+            parseButton.addEventListener('click', parsePicks);
+            importForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                savePicks();
+            });
+        }
+
+        function parsePicks() {
+            const week = document.getElementById('picks-week').value;
+            const text = document.getElementById('picks-text').value.trim();
+
+            if (!text) {
+                showAlert('Please enter pick data to parse', 'error');
+                return;
+            }
+
+            parsedPicks = {};
+            const lines = text.split('\n').filter(line => line.trim());
+
+            lines.forEach(line => {
+                // Try to parse different formats
+                let name, picks;
+
+                // Format: "Name: team1, team2, team3"
+                if (line.includes(':')) {
+                    const colonIndex = line.indexOf(':');
+                    name = line.substring(0, colonIndex).trim();
+                    const pickText = line.substring(colonIndex + 1).trim();
+                    picks = pickText.split(',').map(p => p.trim()).filter(p => p);
+                } else {
+                    // Format: "Name team1 team2 team3"
+                    const parts = line.trim().split(/\s+/);
+                    if (parts.length > 1) {
+                        name = parts[0];
+                        picks = parts.slice(1);
+                    }
+                }
+
+                if (name && picks && picks.length > 0) {
+                    parsedPicks[name] = picks;
+                }
+            });
+
+            displayPicksPreview(week);
+        }
+
+        function displayPicksPreview(week) {
+            const previewContainer = document.getElementById('parsed-picks-container');
+            const previewCard = document.getElementById('picks-preview');
+            const saveButton = document.getElementById('save-picks-btn');
+
+            if (Object.keys(parsedPicks).length === 0) {
+                showAlert('No picks could be parsed from the input', 'error');
+                return;
+            }
+
+            let html = '';
+
+            Object.keys(parsedPicks).forEach(participant => {
+                const picks = parsedPicks[participant];
+                const pickTags = picks.map(pick => {
+                    const team = findTeam(pick);
+                    const className = team ? 'pick-tag' : 'pick-tag pick-tag--unmatched';
+                    const displayName = team ? team.nicknames[0] : pick;
+                    return `<span class="${className}" data-original="${pick}" data-team-id="${team ? team.id : ''}">${displayName}</span>`;
+                }).join('');
+
+                html += `
+                    <div class="pick-preview">
+                        <div class="pick-preview__participant">${participant}</div>
+                        <div class="pick-preview__picks">${pickTags}</div>
+                    </div>
+                `;
+            });
+
+            previewContainer.innerHTML = html;
+            previewCard.classList.remove('hidden');
+            saveButton.classList.remove('hidden');
+        }
+
+        function savePicks() {
+            const week = document.getElementById('picks-week').value;
+            const picks = loadData('picks') || {};
+            const participants = loadData('participants') || [];
+
+            if (!picks[week]) picks[week] = {};
+
+            Object.keys(parsedPicks).forEach(participant => {
+                // Add participant if new
+                if (!participants.includes(participant)) {
+                    participants.push(participant);
+                }
+
+                // Convert pick names to team IDs
+                const teamPicks = parsedPicks[participant]
+                    .map(pick => findTeam(pick))
+                    .filter(team => team)
+                    .map(team => team.id);
+
+                picks[week][participant] = teamPicks;
+            });
+
+            saveData('picks', picks);
+            saveData('participants', participants);
+            calculateScores();
+
+            showAlert(`Picks saved for ${Object.keys(parsedPicks).length} participants in Week ${week}!`, 'success');
+
+            // Reset form
+            document.getElementById('import-picks-form').reset();
+            document.getElementById('picks-preview').classList.add('hidden');
+            document.getElementById('save-picks-btn').classList.add('hidden');
+            parsedPicks = {};
+        }
+
+        // Scoring system
+        function calculateScores() {
+            const games = loadData('games') || {};
+            const picks = loadData('picks') || {};
+            const participants = loadData('participants') || [];
+            const scores = {};
+
+            // Initialize scores
+            participants.forEach(participant => {
+                scores[participant] = {
+                    weekly: {},
+                    total: 0,
+                    gamesPlayed: 0,
+                    correctPicks: 0
+                };
+            });
+
+            // Calculate weekly scores
+            Object.keys(games).forEach(week => {
+                const weekGames = games[week].filter(game => game.completed);
+                const weekPicks = picks[week] || {};
+
+                participants.forEach(participant => {
+                    const participantPicks = weekPicks[participant] || [];
+                    let weeklyCorrect = 0;
+                    let weeklyTotal = 0;
+
+                    weekGames.forEach(game => {
+                        if (participantPicks.includes(game.winner)) {
+                            weeklyCorrect++;
+                        }
+                        if (participantPicks.includes(game.awayTeam) || participantPicks.includes(game.homeTeam)) {
+                            weeklyTotal++;
+                        }
+                    });
+
+                    scores[participant].weekly[week] = {
+                        correct: weeklyCorrect,
+                        total: weeklyTotal,
+                        percentage: weeklyTotal > 0 ? (weeklyCorrect / weeklyTotal * 100) : 0
+                    };
+
+                    scores[participant].correctPicks += weeklyCorrect;
+                    scores[participant].gamesPlayed += weeklyTotal;
+                });
+            });
+
+            // Calculate total scores
+            participants.forEach(participant => {
+                scores[participant].total = scores[participant].correctPicks;
+                scores[participant].percentage = scores[participant].gamesPlayed > 0 
+                    ? (scores[participant].correctPicks / scores[participant].gamesPlayed * 100) 
+                    : 0;
+            });
+
+            saveData('scores', scores);
+        }
+
+        // Dashboard updates
+        function updateDashboard() {
+            const participants = loadData('participants') || [];
+            const games = loadData('games') || {};
+            const currentWeekGames = games[currentWeek] || [];
+            const scores = loadData('scores') || {};
+
+            // Update statistics
+            document.getElementById('total-participants').textContent = participants.length;
+            document.getElementById('games-this-week').textContent = currentWeekGames.length;
+            document.getElementById('completed-games').textContent = 
+                currentWeekGames.filter(g => g.completed).length;
+
+            // Update current week games
+            const gamesContainer = document.getElementById('current-week-games');
+            if (currentWeekGames.length === 0) {
+                gamesContainer.innerHTML = '<p class="text-muted">No games set up for this week.</p>';
+            } else {
+                gamesContainer.innerHTML = currentWeekGames.map(game => {
+                    const awayTeam = NFL_TEAMS.find(t => t.id === game.awayTeam);
+                    const homeTeam = NFL_TEAMS.find(t => t.id === game.homeTeam);
+                    const status = game.completed 
+                        ? `Winner: ${NFL_TEAMS.find(t => t.id === game.winner)?.nicknames[0]}`
+                        : 'Pending';
+
+                    return `
+                        <div style="padding: 0.5rem 0; border-bottom: 1px solid var(--gray-200);">
+                            <div class="fw-bold">${awayTeam.nicknames[0]} @ ${homeTeam.nicknames[0]}</div>
+                            <div class="text-muted" style="font-size: 0.875rem;">${status}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Update top performers
+            const performersContainer = document.getElementById('top-performers');
+            if (participants.length === 0) {
+                performersContainer.innerHTML = '<p class="text-muted">No standings data available.</p>';
+            } else {
+                const sortedParticipants = participants
+                    .map(p => ({ name: p, score: scores[p] || { total: 0, percentage: 0 } }))
+                    .sort((a, b) => b.score.total - a.score.total)
+                    .slice(0, 5);
+
+                performersContainer.innerHTML = sortedParticipants.map((p, i) => `
+                    <div style="padding: 0.5rem 0; border-bottom: 1px solid var(--gray-200);">
+                        <div class="fw-bold">${i + 1}. ${p.name}</div>
+                        <div class="text-muted" style="font-size: 0.875rem;">
+                            ${p.score.total} points (${p.score.percentage.toFixed(1)}%)
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Standings updates
+        function updateStandings() {
+            updateSeasonStandings();
+            updateWeeklyStandings();
+        }
+
+        function updateSeasonStandings() {
+            const participants = loadData('participants') || [];
+            const scores = loadData('scores') || {};
+            const tbody = document.querySelector('#season-standings tbody');
+
+            if (participants.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No standings data available</td></tr>';
+                return;
+            }
+
+            const sortedParticipants = participants
+                .map(p => ({
+                    name: p,
+                    score: scores[p] || { total: 0, percentage: 0, gamesPlayed: 0 }
+                }))
+                .sort((a, b) => {
+                    if (b.score.total !== a.score.total) {
+                        return b.score.total - a.score.total;
+                    }
+                    return b.score.percentage - a.score.percentage;
+                });
+
+            tbody.innerHTML = sortedParticipants.map((p, i) => `
+                <tr>
+                    <td class="fw-bold">${i + 1}</td>
+                    <td>${p.name}</td>
+                    <td class="text-primary fw-bold">${p.score.total}</td>
+                    <td>${p.score.percentage.toFixed(1)}%</td>
+                </tr>
+            `).join('');
+        }
+
+        function updateWeeklyStandings() {
+            const week = document.getElementById('standings-week').value;
+            const participants = loadData('participants') || [];
+            const scores = loadData('scores') || {};
+            const tbody = document.querySelector('#weekly-standings tbody');
+
+            if (participants.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No weekly data available</td></tr>';
+                return;
+            }
+
+            const weeklyData = participants
+                .map(p => {
+                    const weekScore = scores[p]?.weekly[week] || { correct: 0, total: 0, percentage: 0 };
+                    return { name: p, weekScore };
+                })
+                .filter(p => p.weekScore.total > 0)
+                .sort((a, b) => {
+                    if (b.weekScore.correct !== a.weekScore.correct) {
+                        return b.weekScore.correct - a.weekScore.correct;
+                    }
+                    return b.weekScore.percentage - a.weekScore.percentage;
+                });
+
+            if (weeklyData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No data for this week</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = weeklyData.map((p, i) => `
+                <tr>
+                    <td class="fw-bold">${i + 1}</td>
+                    <td>${p.name}</td>
+                    <td class="text-primary fw-bold">${p.weekScore.correct}</td>
+                    <td>${p.weekScore.total} (${p.weekScore.percentage.toFixed(1)}%)</td>
+                </tr>
+            `).join('');
+        }
+
+        // Export functions
+        function initializeExport() {
+            document.getElementById('export-all-btn').addEventListener('click', exportAllData);
+            document.getElementById('export-standings-btn').addEventListener('click', exportStandings);
+            document.getElementById('backup-data-btn').addEventListener('click', backupData);
+            document.getElementById('restore-backup-btn').addEventListener('click', restoreBackup);
+        }
+
+        function exportAllData() {
+            const data = {
+                games: loadData('games'),
+                picks: loadData('picks'),
+                participants: loadData('participants'),
+                scores: loadData('scores'),
+                exportDate: new Date().toISOString()
+            };
+
+            downloadJSON(data, `football_pickem_all_data_${new Date().toISOString().split('T')[0]}.json`);
+        }
+
+        function exportStandings() {
+            const participants = loadData('participants') || [];
+            const scores = loadData('scores') || {};
+
+            const standings = participants.map(p => ({
+                name: p,
+                totalPoints: scores[p]?.total || 0,
+                gamesPlayed: scores[p]?.gamesPlayed || 0,
+                correctPicks: scores[p]?.correctPicks || 0,
+                winPercentage: scores[p]?.percentage || 0,
+                weeklyResults: scores[p]?.weekly || {}
+            })).sort((a, b) => b.totalPoints - a.totalPoints);
+
+            const data = {
+                standings,
+                exportDate: new Date().toISOString(),
+                totalParticipants: participants.length
+            };
+
+            downloadJSON(data, `football_pickem_standings_${new Date().toISOString().split('T')[0]}.json`);
+        }
+
+        function backupData() {
+            const data = {
+                games: loadData('games'),
+                picks: loadData('picks'),
+                participants: loadData('participants'),
+                scores: loadData('scores'),
+                version: '1.0',
+                backupDate: new Date().toISOString()
+            };
+
+            downloadJSON(data, `football_pickem_backup_${new Date().toISOString().split('T')[0]}.json`);
+            showAlert('Backup created successfully!', 'success');
+        }
+
+        function restoreBackup() {
+            const fileInput = document.getElementById('import-backup');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                showAlert('Please select a backup file', 'error');
+                return;
+            }
+
+            if (!confirm('This will replace all current data. Are you sure?')) {
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+
+                    // Restore data
+                    if (data.games) saveData('games', data.games);
+                    if (data.picks) saveData('picks', data.picks);
+                    if (data.participants) saveData('participants', data.participants);
+                    if (data.scores) saveData('scores', data.scores);
+
+                    showAlert('Backup restored successfully!', 'success');
+                    updateDashboard();
+                    updateStandings();
+                    updateExportSummary();
+
+                } catch (error) {
+                    showAlert('Invalid backup file format', 'error');
+                }
+            };
+
+            reader.readAsText(file);
+        }
+
+        function updateExportSummary() {
+            const games = loadData('games') || {};
+            const picks = loadData('picks') || {};
+
+            let totalGames = 0;
+            let totalPicks = 0;
+
+            Object.keys(games).forEach(week => {
+                totalGames += games[week].length;
+            });
+
+            Object.keys(picks).forEach(week => {
+                Object.keys(picks[week]).forEach(participant => {
+                    totalPicks += picks[week][participant].length;
+                });
+            });
+
+            document.getElementById('total-games-count').textContent = totalGames;
+            document.getElementById('total-picks-count').textContent = totalPicks;
+            document.getElementById('active-weeks-count').textContent = Object.keys(games).length;
+        }
+
+        function downloadJSON(data, filename) {
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Utility functions
+        function showAlert(message, type = 'success') {
+            // Create alert element
+            const alert = document.createElement('div');
+            alert.className = `alert alert--${type}`;
+            alert.textContent = message;
+
+            // Add to page
+            const container = document.querySelector('.container');
+            container.insertBefore(alert, container.firstChild);
+
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (alert.parentNode) {
+                    alert.parentNode.removeChild(alert);
+                }
+            }, 5000);
+        }
+
+        // Event listeners
+        function initializeEventListeners() {
+            // Current week selector
+            document.getElementById('current-week').addEventListener('change', (e) => {
+                currentWeek = parseInt(e.target.value);
+                updateDashboard();
+            });
+
+            // Standings week selector
+            document.getElementById('standings-week').addEventListener('change', updateWeeklyStandings);
+        }
+
+        // Global functions for onclick handlers
+        window.setWinner = setWinner;
+        window.resetGame = resetGame;
+        window.deleteGame = deleteGame;
+
+        // Initialize application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeData();
+            initializeNavigation();
+            initializeEventListeners();
+            populateTeamSelects();
+            initializeGames();
+            initializePicks();
+            initializeExport();
+            updateDashboard();
+
+            // Set current week based on actual week if desired
+            const today = new Date();
+            const startOfSeason = new Date(2023, 8, 1); // September 1st (month is 0-indexed)
+            const weeksDiff = Math.floor((today - startOfSeason) / (7 * 24 * 60 * 60 * 1000));
+            const calculatedWeek = Math.max(1, Math.min(16, weeksDiff + 1));
+
+            document.getElementById('current-week').value = calculatedWeek;
+            document.getElementById('game-week').value = calculatedWeek;
+            document.getElementById('picks-week').value = calculatedWeek;
+            document.getElementById('filter-week').value = calculatedWeek;
+            document.getElementById('standings-week').value = calculatedWeek;
+
+            currentWeek = calculatedWeek;
+            updateDashboard();
+            displayGames();
+        });
+    </script>
+</body>
+</html>
